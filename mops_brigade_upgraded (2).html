@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0506">
+<title>ШТАБ МОПС-БРИГАДЫ</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, "Courier New", monospace;
+  background-color: #0a0506;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(160, 20, 30, 0.16), transparent 45%),
+    radial-gradient(circle at 90% 100%, rgba(120, 10, 18, 0.12), transparent 45%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.010) 0px, rgba(255,255,255,0.010) 1px, transparent 1px, transparent 3px);
+  color: #cbbfc0; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  min-height: 100vh; padding: 14px 14px calc(48px + env(safe-area-inset-bottom));
+  overflow-x: hidden; position: relative;
+}
+body::before {
+  content: ""; position: fixed; inset: 0;
+  background-image: radial-gradient(rgba(184, 35, 43, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px; pointer-events: none; z-index: 0;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+}
+body::after {
+  content: ""; position: fixed; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+  pointer-events: none; z-index: 0;
+}
+body.game-active { overflow: hidden; }
+.container { max-width: 640px; margin: 0 auto; width: 100%; position: relative; z-index: 1; }
+
+@keyframes fadeUp { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(184, 35, 43, 0.55); } 50% { box-shadow: 0 0 18px 2px rgba(184, 35, 43, 0.35); } }
+@keyframes borderPulse { 0%, 100% { border-color: #2a1416; } 50% { border-color: #48191d; } }
+@keyframes scanline { 0% { top: -10%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 110%; opacity: 0; } }
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes stampFlicker { 0%, 100% { opacity: 1; } 92% { opacity: 1; } 93% { opacity: 0.4; } 94% { opacity: 1; } 96% { opacity: 0.7; } 97% { opacity: 1; } }
+@keyframes popIn { 0% { transform: scale(0.94); opacity: 0.3; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes statusDot { 0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(60, 200, 90, 0.8); } 50% { opacity: 0.5; box-shadow: 0 0 2px rgba(60, 200, 90, 0.3); } }
+@keyframes recDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes glitch { 0%, 92%, 100% { transform: translate(0); text-shadow: none; } 93% { transform: translate(-2px, 0); text-shadow: 2px 0 #b8232b, -2px 0 #4a8fff; } 94% { transform: translate(2px, 0); text-shadow: -2px 0 #b8232b, 2px 0 #4a8fff; } 95% { transform: translate(0); } 96% { transform: translate(-1px, 1px); text-shadow: 1px 0 #b8232b; } 97% { transform: translate(1px, -1px); text-shadow: -1px 0 #4a8fff; } 98% { transform: translate(0); } }
+@keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@keyframes tickerPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+@keyframes fillBar { from { width: 0; } to { width: var(--w); } }
+@keyframes unitPulse { 0%, 100% { r: 4; opacity: 1; } 50% { r: 5.5; opacity: 0.6; } }
+@keyframes ringPulse { 0% { r: 4; opacity: 0.7; } 100% { r: 14; opacity: 0; } }
+@keyframes typingDot { 0%, 60%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
+@keyframes newLine { 0% { background: rgba(184, 35, 43, 0.25); } 100% { background: transparent; } }
+@keyframes radarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes scanLed { 0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(184, 35, 43, 0.9); } 50% { opacity: 0.35; box-shadow: 0 0 2px rgba(184, 35, 43, 0.4); } }
+@keyframes trainFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 9.5px; color: #6b5254; text-transform: uppercase; letter-spacing: 1.2px;
+  padding: 0 2px 10px; border-bottom: 1px dashed #2a1416; margin-bottom: 14px;
+  animation: fadeIn 0.8s ease both; padding-right: 100px;
+}
+.status-bar .left, .status-bar .right { display: flex; align-items: center; gap: 8px; }
+.status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #3cc85a; animation: statusDot 1.6s ease-in-out infinite; }
+.rec-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #b8232b; animation: recDot 1.2s steps(2, end) infinite; margin-right: 4px; }
+.status-bar .sep { color: #2a1416; }
+
+.train-btn {
+  position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); z-index: 100;
+  background: #b8232b; color: #150708;
+  border: 2px solid #48191d; border-radius: 6px;
+  padding: 7px 10px;
+  font-family: inherit; font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  cursor: pointer; box-shadow: 0 0 14px rgba(184, 35, 43, 0.6);
+  animation: pulseGlow 2.4s ease-in-out infinite, trainFloat 3s ease-in-out infinite;
+  display: flex; align-items: center; gap: 5px;
+  -webkit-tap-highlight-color: transparent;
+}
+.train-btn:active { transform: scale(0.95); }
+.train-btn .ico { font-size: 14px; }
+
+.header { text-align: center; padding: 14px 0 18px; border-bottom: 1px solid rgba(160, 20, 30, 0.35); margin-bottom: 14px; position: relative; animation: fadeUp 0.6s ease both; }
+.stamp { display: inline-block; font-size: 10px; letter-spacing: 3px; color: #b8232b; border: 1px solid rgba(184, 35, 43, 0.55); padding: 3px 9px; border-radius: 2px; margin-bottom: 10px; text-transform: uppercase; animation: stampFlicker 6s infinite; position: relative; }
+.stamp::before, .stamp::after { content: ""; position: absolute; top: 50%; width: 8px; height: 1px; background: rgba(184, 35, 43, 0.55); }
+.stamp::before { left: -12px; } .stamp::after { right: -12px; }
+h1 { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: #efe6e6; text-transform: uppercase; line-height: 1.15; margin-bottom: 6px; animation: glitch 8s infinite; }
+.subtitle { font-size: 11px; color: #6b5254; text-transform: uppercase; letter-spacing: 2px; display: inline-flex; align-items: center; gap: 8px; }
+.subtitle::before, .subtitle::after { content: ""; width: 20px; height: 1px; background: #2a1416; }
+.cursor { display: inline-block; width: 0.5em; height: 0.9em; background: #b8232b; vertical-align: text-bottom; margin-left: 4px; animation: blink 1s step-end infinite; }
+.ticker-marks { display: flex; justify-content: space-between; align-items: flex-end; height: 8px; margin: 8px 0 0; animation: fadeIn 1s ease 0.3s both; }
+.ticker-marks .tick { width: 1px; height: 4px; background: #2a1416; }
+.ticker-marks .tick.major { height: 8px; background: #48191d; }
+
+.tabs {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+  margin-bottom: 14px; background: #0c0607; border: 1px solid #2a1416;
+  border-radius: 6px; padding: 4px; position: relative;
+  animation: fadeUp 0.6s ease 0.15s both;
+}
+.tab {
+  background: transparent; border: none; color: #6b5254;
+  font-family: inherit; font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.3px; padding: 9px 2px; border-radius: 4px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: all 0.2s ease; position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.tab .idx { color: #4a3436; font-size: 8px; letter-spacing: 1px; }
+.tab.active { background: rgba(184, 35, 43, 0.15); color: #efe6e6; box-shadow: inset 0 0 0 1px rgba(184, 35, 43, 0.45); }
+.tab.active .idx { color: #b8232b; }
+.tab .badge { position: absolute; top: 2px; right: 2px; background: #b8232b; color: #150708; font-size: 7px; font-weight: 800; padding: 1px 4px; border-radius: 8px; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.card {
+  background-color: #130a0b; border: 1px solid #2a1416;
+  border-radius: 6px; padding: 14px; position: relative;
+  overflow: hidden; animation: fadeUp 0.6s ease both;
+  margin-bottom: 12px;
+}
+.grid .card { margin-bottom: 0; }
+.card::before { content: ""; position: absolute; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, rgba(184, 35, 43, 0.55), transparent); animation: scanline 6s linear infinite; pointer-events: none; z-index: 1; }
+.card .corner-tl, .card .corner-br { position: absolute; width: 10px; height: 10px; pointer-events: none; }
+.card .corner-tl { top: -1px; left: -1px; border-top: 2px solid #b8232b; border-left: 2px solid #b8232b; border-top-left-radius: 6px; }
+.card .corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid #b8232b; border-right: 2px solid #b8232b; border-bottom-right-radius: 6px; }
+.serial { position: absolute; top: 6px; right: 8px; font-size: 8px; color: #4a3436; letter-spacing: 1px; text-transform: uppercase; z-index: 3; opacity: 0.8; }
+.card h2 { font-size: 12px; font-weight: 700; color: #efe6e6; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 8px; display: flex; align-items: baseline; gap: 6px; position: relative; z-index: 2; padding-right: 44px; }
+.card h2 .idx { color: #b8232b; font-size: 10px; opacity: 0.85; }
+.card h2 .led { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #3cc85a; margin-left: auto; animation: statusDot 1.4s ease-in-out infinite; box-shadow: 0 0 6px rgba(60, 200, 90, 0.8); }
+.card p { font-size: 12px; color: #8f7f81; margin-bottom: 12px; line-height: 1.45; position: relative; z-index: 2; }
+
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 12px 10px; font-family: inherit;
+  font-size: 12px; font-weight: 700; text-decoration: none; text-align: center;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: #150708; background: #b8232b; border: none; border-radius: 4px;
+  cursor: pointer; transition: background 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent; min-height: 44px;
+  position: relative; z-index: 2; animation: pulseGlow 2.8s ease-in-out infinite;
+}
+.btn::after { content: "›"; font-size: 16px; opacity: 0.75; }
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn.ghost { background: transparent; color: #d04a50; border: 1px solid rgba(184, 35, 43, 0.55); animation: none; }
+.btn.ghost::after { content: "→"; font-size: 13px; }
+.btn.no-arrow::after { content: ""; }
+
+#rank-box { padding: 14px; background: #0c0607; border: 1px solid #2a1416; border-radius: 4px; min-height: 84px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 2; overflow: hidden; }
+#rank-box::before, #rank-box::after { content: ""; position: absolute; width: 14px; height: 14px; border-color: rgba(184, 35, 43, 0.35); border-style: solid; }
+#rank-box::before { top: 4px; left: 4px; border-width: 1px 0 0 1px; }
+#rank-box::after { bottom: 4px; right: 4px; border-width: 0 1px 1px 0; }
+#rank-box.filled { animation: popIn 0.4s cubic-bezier(.2,.8,.3,1.2) both; }
+#rank-title { font-size: 14px; font-weight: 800; color: #d04a50; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; padding-left: 8px; border-left: 2px solid #b8232b; }
+#rank-desc { font-size: 11.5px; color: #8f7f81; line-height: 1.5; }
+.placeholder { color: #4a3436; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.placeholder::after { content: "_"; animation: blink 1s step-end infinite; color: #b8232b; }
+
+.squad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; position: relative; z-index: 2; }
+.squad { background-color: #0c0607; border: 1px solid #2a1416; border-left: 2px solid #b8232b; border-radius: 3px; padding: 10px; position: relative; }
+.squad .name { font-size: 10.5px; font-weight: 800; color: #d04a50; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; line-height: 1.3; padding-right: 18px; }
+.squad::after { content: "●"; position: absolute; top: 8px; right: 8px; font-size: 6px; color: #b8232b; animation: tickerPulse 2.5s ease-in-out infinite; }
+.squad .desc { font-size: 10.5px; color: #7d6a6c; line-height: 1.4; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; position: relative; z-index: 2; }
+.stat-item { background: #0c0607; border: 1px solid #2a1416; border-left: 2px solid #b8232b; border-radius: 3px; padding: 12px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.stat-num { font-size: 22px; font-weight: 800; color: #d04a50; letter-spacing: -0.5px; line-height: 1; }
+.stat-lbl { font-size: 9px; color: #6b5254; text-transform: uppercase; letter-spacing: 1px; }
+.stat { margin-bottom: 12px; position: relative; z-index: 2; }
+.stat:last-child { margin-bottom: 0; }
+.stat-row { display: flex; justify-content: space-between; font-size: 10.5px; color: #a8a0a1; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+.stat-row span:last-child { color: #d04a50; font-weight: 700; }
+.stat-bar { height: 5px; background: #0c0607; border: 1px solid #2a1416; border-radius: 3px; overflow: hidden; }
+.stat-fill { height: 100%; background: linear-gradient(90deg, #48191d, #b8232b, #cf2a33); width: 0; border-radius: 3px; }
+.tab-content.active .stat-fill { animation: fillBar 1.2s ease-out forwards; }
+
+.radio-log { font-size: 10px; line-height: 1.7; color: #8f7f81; position: relative; z-index: 2; padding: 10px; background: #0c0607; border: 1px solid #2a1416; border-radius: 4px; height: 240px; overflow-y: auto; scroll-behavior: smooth; }
+.radio-log::-webkit-scrollbar { width: 4px; }
+.radio-log::-webkit-scrollbar-thumb { background: #48191d; border-radius: 4px; }
+.radio-log > div { padding: 2px 0; border-bottom: 1px dashed rgba(42, 20, 22, 0.4); }
+.radio-log > div:last-child { border-bottom: none; }
+.radio-log > div.new { animation: newLine 1.5s ease-out; }
+.radio-log .ts { color: #4a3436; margin-right: 6px; }
+.radio-log .who { color: #b8232b; font-weight: 700; margin-right: 4px; }
+.radio-log .ok { color: #3cc85a; }
+.radio-log .warn { color: #d04a50; }
+.typing { padding: 6px 0; font-size: 10px; color: #6b5254; }
+.typing .dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #b8232b; margin-left: 2px; animation: typingDot 1.2s ease-in-out infinite; }
+.typing .dot:nth-child(2) { animation-delay: 0.15s; }
+.typing .dot:nth-child(3) { animation-delay: 0.3s; }
+
+.ustav-wrap { position: relative; z-index: 2; }
+.ustav-sec { margin-bottom: 18px; }
+.ustav-sec:last-child { margin-bottom: 0; }
+.ustav-sec h3 { font-size: 11px; color: #d04a50; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #48191d; display: flex; gap: 8px; align-items: baseline; }
+.ustav-sec h3 .mark { color: #b8232b; font-weight: 800; font-size: 10px; letter-spacing: 1px; }
+.ustav-list { list-style: none; counter-reset: u; }
+.ustav-list li { counter-increment: u; padding: 8px 0 8px 26px; position: relative; font-size: 11.5px; color: #a8a0a1; line-height: 1.5; border-bottom: 1px dashed rgba(42, 20, 22, 0.4); }
+.ustav-list li:last-child { border-bottom: none; }
+.ustav-list li::before { content: counter(u, decimal-leading-zero); position: absolute; left: 0; top: 8px; color: #b8232b; font-weight: 800; font-size: 10px; }
+.ustav-list b { color: #d04a50; font-weight: 700; }
+
+.tactical-map { position: relative; z-index: 2; background: #0a0506; border: 1px solid #2a1416; border-radius: 4px; overflow: hidden; }
+.tactical-map svg { display: block; width: 100%; height: auto; }
+.radar-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 305deg, rgba(184, 35, 43, 0.03) 325deg, rgba(184, 35, 43, 0.18) 350deg, rgba(184, 35, 43, 0.42) 358deg, rgba(184, 35, 43, 0.55) 359.6deg, transparent 360deg); animation: radarSpin 9s linear infinite; }
+.unit-dot { animation: unitPulse 2s ease-in-out infinite; }
+.pulse-ring { animation: ringPulse 2s ease-out infinite; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 9px; color: #6b5254; text-transform: uppercase; letter-spacing: 1px; position: relative; z-index: 2; }
+.map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.map-legend .swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.map-legend .swatch.red { background: #b8232b; box-shadow: 0 0 6px rgba(184, 35, 43, 0.7); }
+.map-legend .swatch.dark { background: #6b5254; }
+.map-legend .swatch.bld { width: 10px; height: 10px; border-radius: 0; border: 1px dashed #48191d; background: transparent; }
+.map-legend .swatch.grn { background: #3cc85a; }
+.map-meta { display: flex; justify-content: space-between; font-size: 9px; color: #4a3436; text-transform: uppercase; letter-spacing: 1px; margin-top: 8px; position: relative; z-index: 2; }
+.scan-bar { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; background: #0c0607; border: 1px solid #2a1416; border-radius: 4px; font-size: 9.5px; color: #8f7f81; text-transform: uppercase; letter-spacing: 1px; position: relative; z-index: 2; }
+.scan-led { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #b8232b; animation: scanLed 1.4s ease-in-out infinite; flex-shrink: 0; }
+#scanText { color: #a8a0a1; }
+#scanText b { color: #d04a50; font-weight: 700; }
+
+.hq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; position: relative; z-index: 2; }
+.hq-room { background: #0c0607; border: 1px solid #2a1416; border-radius: 4px; padding: 10px 8px; position: relative; overflow: hidden; }
+.hq-room::before { content: ""; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: #b8232b; }
+.hq-room.locked::before { background: #2a1416; }
+.hq-room.locked { opacity: 0.55; }
+.hq-num { font-size: 8px; color: #4a3436; letter-spacing: 1px; margin-bottom: 3px; }
+.hq-name { font-size: 10.5px; font-weight: 800; color: #d04a50; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.2; margin-bottom: 4px; }
+.hq-status { font-size: 8px; letter-spacing: 1px; text-transform: uppercase; display: inline-block; padding: 1px 5px; border-radius: 2px; border: 1px solid #2a1416; color: #6b5254; }
+.hq-status.active { color: #3cc85a; border-color: rgba(60, 200, 90, 0.4); }
+.hq-status.busy { color: #d04a50; border-color: rgba(208, 74, 80, 0.4); }
+.hq-status.locked { color: #6b5254; border-color: #2a1416; }
+.hq-status.tea { color: #e2a542; border-color: rgba(226, 165, 66, 0.4); }
+
+.marquee { margin-top: 18px; border-top: 1px dashed #2a1416; border-bottom: 1px dashed #2a1416; padding: 8px 0; overflow: hidden; position: relative; animation: fadeIn 1.2s ease 1s both; }
+.marquee::before, .marquee::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30px; z-index: 2; pointer-events: none; }
+.marquee::before { left: 0; background: linear-gradient(90deg, #0a0506, transparent); }
+.marquee::after { right: 0; background: linear-gradient(270deg, #0a0506, transparent); }
+.marquee-track { display: flex; white-space: nowrap; animation: marquee 22s linear infinite; width: max-content; }
+.marquee-track span { font-size: 10px; color: #6b5254; text-transform: uppercase; letter-spacing: 2px; padding-right: 28px; }
+.marquee-track span b { color: #b8232b; font-weight: 700; }
+
+.disclaimer { font-size: 9.5px; color: #4a3436; text-align: center; margin-top: 14px; line-height: 1.6; letter-spacing: 1px; text-transform: uppercase; animation: fadeIn 1.4s ease 1.2s both; padding: 0 4px; }
+.disclaimer .coord { display: block; margin-top: 6px; color: #2a1416; font-size: 9px; }
+
+@media (min-width: 560px) {
+  body { padding: 22px 20px 60px; }
+  h1 { font-size: 30px; }
+  .card { padding: 18px; }
+  .card p { font-size: 13px; }
+  .grid { gap: 14px; }
+  .squad-grid { gap: 10px; }
+  .squad { padding: 12px; }
+  .squad .name { font-size: 12px; }
+  .squad .desc { font-size: 11.5px; }
+  .serial { font-size: 9px; }
+  .tab { font-size: 11px; padding: 10px 4px; }
+  .tab .idx { font-size: 9px; }
+  .stat-num { font-size: 26px; }
+  .ustav-list li { font-size: 12.5px; }
+  .radio-log { font-size: 11px; height: 280px; }
+  .hq-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .hq-name { font-size: 11px; }
+}
+
+/* ============ ИГРА ============ */
+.game-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: #050203;
+  display: none;
+  flex-direction: column;
+  font-family: inherit;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+.game-overlay.active { display: flex; }
+
+.game-hud {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; gap: 6px; padding: 10px 12px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  background: linear-gradient(to bottom, rgba(5,2,3,0.95), transparent);
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+.hud-item {
+  background: rgba(12, 6, 7, 0.85);
+  border: 1px solid #48191d; border-radius: 4px;
+  padding: 6px 10px; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 1px; pointer-events: auto;
+  backdrop-filter: blur(6px); min-width: 62px;
+}
+.hud-lbl { font-size: 8px; color: #6b5254; text-transform: uppercase; letter-spacing: 1.2px; }
+.hud-val { font-size: 15px; color: #efe6e6; font-weight: 800; letter-spacing: 0.5px; }
+.hud-val.hp { color: #3cc85a; }
+.hud-val.hp.low { color: #d04a50; animation: recDot 0.6s steps(2) infinite; }
+.hud-val.wpn { color: #ffbf4d; }
+
+.game-close {
+  position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px;
+  width: 40px; height: 40px;
+  background: rgba(184, 35, 43, 0.95); color: #150708;
+  border: 2px solid #48191d; border-radius: 50%;
+  font-size: 18px; font-weight: 800;
+  cursor: pointer; pointer-events: auto; z-index: 30;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-close:active { transform: scale(0.9); }
+
+#gameCanvas {
+  flex: 1; width: 100%;
+  display: block;
+  background: #0a0506;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.game-controls {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+  gap: 12px;
+  pointer-events: none;
+  z-index: 20;
+  background: linear-gradient(to top, rgba(5,2,3,0.9) 0%, transparent 100%);
+  padding-top: 40px;
+}
+.game-controls > * { pointer-events: auto; }
+
+.joystick {
+  width: 130px; height: 130px; border-radius: 50%;
+  background: rgba(184, 35, 43, 0.10);
+  border: 3px solid rgba(184, 35, 43, 0.45);
+  position: relative;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.joystick::before {
+  content: ""; position: absolute; inset: 25%;
+  border-radius: 50%; border: 1px dashed rgba(184, 35, 43, 0.25);
+}
+.joystick-knob {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: #b8232b;
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 18px rgba(184, 35, 43, 0.7);
+  pointer-events: none;
+  transition: transform 0.05s linear;
+}
+
+.weapon-switcher {
+  display: flex; flex-direction: column; gap: 6px;
+  align-self: flex-end; margin-bottom: 6px;
+}
+.weapon-btn {
+  background: rgba(12, 6, 7, 0.9); color: #6b5254;
+  border: 2px solid #48191d; border-radius: 6px;
+  padding: 6px 10px; min-width: 76px;
+  font-family: inherit; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px;
+  display: flex; justify-content: space-between; gap: 8px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: all 0.15s ease;
+  backdrop-filter: blur(6px);
+  min-height: 40px; align-items: center;
+}
+.weapon-btn.active { color: #150708; background: #b8232b; border-color: #cf2a33; box-shadow: 0 0 12px rgba(184, 35, 43, 0.6); }
+.weapon-btn .wn { font-weight: 800; }
+
+.fire-btn {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: #b8232b; color: #fff;
+  border: 4px solid #48191d;
+  font-size: 32px; cursor: pointer;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 22px rgba(184, 35, 43, 0.55);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  user-select: none;
+}
+.fire-btn:active, .fire-btn.firing {
+  transform: scale(0.92);
+  box-shadow: 0 0 35px rgba(207, 42, 51, 0.95);
+  background: #cf2a33;
+}
+
+.game-over-screen {
+  position: absolute; inset: 0; z-index: 50;
+  background: rgba(5, 2, 3, 0.94);
+  display: none;
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; gap: 14px;
+  backdrop-filter: blur(10px);
+}
+.game-over-screen.active { display: flex; }
+.game-over-screen h2 { font-size: 22px; color: #d04a50; text-transform: uppercase; letter-spacing: 2px; text-align: center; margin-bottom: 8px; }
+.go-stat { font-size: 14px; color: #a8a0a1; text-transform: uppercase; letter-spacing: 1px; }
+.go-stat b { color: #efe6e6; font-size: 22px; margin-left: 10px; }
+.go-note { font-size: 10px; color: #4a3436; text-transform: uppercase; letter-spacing: 1px; margin: 8px 0; }
+.game-over-screen .btn { max-width: 280px; }
+
+/* Адаптив для маленьких телефонов */
+@media (max-width: 420px) {
+  .joystick { width: 110px; height: 110px; }
+  .joystick-knob { width: 48px; height: 48px; }
+  .fire-btn { width: 84px; height: 84px; font-size: 26px; }
+  .weapon-btn { font-size: 9px; padding: 5px 8px; min-width: 66px; min-height: 36px; }
+  .game-controls { padding-left: 12px; padding-right: 12px; gap: 8px; }
+  .hud-item { padding: 4px 8px; min-width: 54px; }
+  .hud-val { font-size: 13px; }
+  .train-btn { font-size: 9px; padding: 6px 8px; }
+}
+/* Ландшафт */
+@media (orientation: landscape) and (max-height: 500px) {
+  .joystick { width: 90px; height: 90px; }
+  .joystick-knob { width: 40px; height: 40px; }
+  .fire-btn { width: 76px; height: 76px; font-size: 22px; }
+  .game-controls { padding-bottom: calc(8px + env(safe-area-inset-bottom)); padding-top: 20px; }
+  .weapon-switcher { flex-direction: row; margin-bottom: 0; align-self: center; }
+  .weapon-btn { min-height: 32px; font-size: 9px; padding: 4px 8px; min-width: 56px; }
+}
+</style>
+
+<style>
+/* PATCH 3.0 */
+.card::before,.card .corner-tl,.card .corner-br,body::before,body::after,.radar-overlay{pointer-events:none}
+.btn,.tab,.train-btn,.game-close,.joystick,.fire-btn,.game-over-screen button{touch-action:manipulation}
+.btn,.tab{z-index:5}
+.game-intro{position:absolute;z-index:11;top:76px;left:14px;right:64px;display:flex;flex-direction:column;gap:4px;pointer-events:none;color:#e9e4d8;text-shadow:0 2px 8px #000}
+.game-kicker{color:#c76b70;font-size:8px;letter-spacing:1.5px}
+.game-intro strong{font-size:13px;letter-spacing:1px}
+.game-intro span:last-child{color:#a7afa0;font-size:9px;max-width:430px}
+#gameCanvas{min-height:260px}
+.game-controls{align-items:flex-end}
+.game-help{display:flex;flex:1;flex-direction:column;align-self:flex-end;gap:5px;padding:10px;margin-bottom:5px;min-width:0;background:rgba(12,18,14,.82);border:1px solid rgba(130,155,125,.25);border-radius:6px;color:#d6ddcf;font-size:9px;letter-spacing:.8px;text-align:center;backdrop-filter:blur(5px)}
+.game-help span:first-child{color:#d7797e;font-weight:800}
+.game-help small{color:#899487;font-size:8px;letter-spacing:0}
+.fire-btn{flex-direction:column;gap:0;font-size:27px}
+.fire-btn small{font-size:8px;font-weight:800;letter-spacing:1px}
+.fire-btn.firing{background:#e16c70}
+.game-over-screen{z-index:60}
+@media(max-width:420px){.game-intro{top:72px}.game-intro strong{font-size:11px}.game-help{padding:7px 5px}}
+
+.sector-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px;background:linear-gradient(110deg,rgba(23,35,27,.92),rgba(12,18,14,.92));border:1px solid rgba(130,155,125,.28);border-radius:6px;position:relative;z-index:4}
+.sector-toolbar label{font-size:8px;letter-spacing:1px;color:#8e9b87;font-weight:800}
+.sector-toolbar select,.game-sector-label select{background:#101812;color:#dfe8d8;border:1px solid #53634f;border-radius:4px;padding:8px 9px;font:800 9px inherit;letter-spacing:.5px;min-height:36px;max-width:100%;outline:none}
+.live-pill{margin-left:auto;color:#8fd39a;font-size:8px;letter-spacing:1px;display:flex;align-items:center;gap:6px}.live-pill i{width:6px;height:6px;border-radius:50%;background:#71d58b;box-shadow:0 0 10px #71d58b;animation:statusDot 1.4s infinite}
+.tactical-map{box-shadow:inset 0 0 35px rgba(80,130,90,.08),0 8px 24px rgba(0,0,0,.24)}
+.game-overlay{background:radial-gradient(ellipse at 50% 42%,#18231b 0%,#080d0a 62%,#030504 100%)}
+.game-hud{gap:8px;padding-left:clamp(10px,2vw,24px);padding-right:60px}
+.hud-item{border-color:rgba(132,164,125,.38);background:rgba(8,15,10,.88);box-shadow:0 5px 18px rgba(0,0,0,.2)}
+.hud-lbl{color:#93a38e}.hud-val{font-variant-numeric:tabular-nums}
+.game-intro{top:82px;left:clamp(12px,2vw,26px);right:clamp(12px,2vw,26px);max-width:680px}
+.game-intro strong{font-size:clamp(12px,2vw,17px);text-shadow:0 0 18px rgba(180,210,170,.2)}
+.game-intro span:last-of-type{font-size:clamp(9px,1.3vw,11px)}
+.game-sector-label{pointer-events:auto;display:flex;align-items:center;gap:8px;margin-top:6px;color:#9eaf98;font-size:8px;letter-spacing:1px;font-weight:800}
+.game-sector-label select{min-height:30px;padding:5px 8px;font-size:9px}
+#gameCanvas{min-height:280px;touch-action:none}
+.game-overlay{background:radial-gradient(ellipse at 50% 42%,#1a3026 0%,#080d0a 65%,#030504 100%)}
+.hud-item{border-color:rgba(105,204,174,.32);box-shadow:0 5px 18px rgba(0,0,0,.2)}
+.fire-btn{background:linear-gradient(145deg,#2b9eae,#17616c);border-color:#6be4ed;color:#efffff;box-shadow:0 0 24px rgba(69,185,209,.35)}
+.fire-btn.dash-control{background:linear-gradient(145deg,#b77a38,#74441f);border-color:#d6a15f;color:#fff4df;box-shadow:0 0 20px rgba(214,161,95,.25)}
+.fire-btn small{display:block;font:800 9px monospace;letter-spacing:1px}
+.game-help{border-color:rgba(105,204,174,.25);color:#e0eee2}
+.game-intro .game-kicker{color:#7ceafa}
+.game-controls{padding-left:clamp(12px,3vw,34px);padding-right:clamp(12px,3vw,34px);padding-bottom:calc(14px + env(safe-area-inset-bottom));gap:clamp(8px,2vw,24px)}
+.joystick{background:radial-gradient(circle,rgba(113,153,104,.2),rgba(32,54,37,.12));border-color:rgba(139,174,128,.62);box-shadow:0 0 24px rgba(80,130,90,.12),inset 0 0 22px rgba(130,170,120,.1)}
+.joystick-knob{background:linear-gradient(145deg,#c96d72,#8d343b);border:2px solid rgba(255,220,215,.5);box-shadow:0 0 20px rgba(201,85,91,.55)}
+.game-help{max-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.fire-btn{background:linear-gradient(145deg,#c96d72,#87343b);border-color:#5c282d;box-shadow:0 8px 25px rgba(160,55,60,.32)}
+.game-over-screen{background:rgba(4,9,6,.94)}
+@media(min-width:760px){.game-controls{justify-content:center;gap:28px}.game-help{flex:0 1 260px}.joystick{width:116px;height:116px}.joystick-knob{width:52px;height:52px}.fire-btn{width:86px;height:86px}}
+@media(max-width:520px){.sector-toolbar{gap:6px}.sector-toolbar select{flex:1;min-width:0;font-size:8px}.live-pill{margin-left:0}.game-intro{top:104px}.game-controls{align-items:flex-end}.game-help{font-size:8px}.game-help small{font-size:7px}}
+@media(orientation:landscape) and (max-height:520px){.game-intro{top:66px;max-width:420px}.game-intro span:last-of-type{max-width:350px}.game-sector-label{margin-top:3px}.game-controls{padding-top:12px}.game-help{max-width:190px}}
+</style>
+
+</head>
+<body>
+
+<button class="train-btn" id="trainBtn"><span class="ico">🎯</span> Тренировка</button>
+
+<div class="container">
+  <div class="status-bar">
+    <div class="left"><span class="status-dot"></span><span>ONLINE</span></div>
+    <div class="right">
+      <span><span class="rec-dot"></span>REC</span>
+      <span class="sep">|</span>
+      <span id="clock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="header">
+    <span class="stamp">// SECURE CHANNEL</span>
+    <h1>Штаб Мопс-Бригады<span class="cursor"></span></h1>
+    <p class="subtitle">Связь · Отчёты · Рейды</p>
+    <div class="ticker-marks" id="tickerMarks"></div>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы штаба">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="shtab"><span class="idx">01</span>Штаб</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="otryady"><span class="idx">02</span>Отряды<span class="badge">17</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="svodka"><span class="idx">03</span>Сводка</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="karta"><span class="idx">04</span>Сектор</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ustav"><span class="idx">05</span>Устав</button>
+  </nav>
+
+  <section class="tab-content active" id="tab-shtab">
+    <div class="grid">
+      <div class="card">
+        <span class="corner-tl"></span><span class="corner-br"></span>
+        <span class="serial">SN-0x1A</span>
+        <h2><span class="idx">[01]</span> Канал MAX</h2>
+        <p>Публикуем рейды, отчёты и т.д.</p>
+        <a href="https://max.ru/join/cqxpumoGDVmDanOn3oR9ThzYHAsTUxG-N6_WG8-SMZE" class="btn" target="_blank" rel="noopener">В канал</a>
+      </div>
+      <div class="card">
+        <span class="corner-tl"></span><span class="corner-br"></span>
+        <span class="serial">SN-0x2B</span>
+        <h2><span class="idx">[02]</span> Контракт</h2>
+        <p>Пиши — обсудим. И отговорим.</p>
+        <a href="https://max.ru/c/-81659530068092/AaIUoCT2FJQ" class="btn ghost" target="_blank" rel="noopener">Написать</a>
+      </div>
+    </div>
+    <div class="card">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <span class="serial">SN-0x3C</span>
+      <h2><span class="idx">[03]</span> Назначение в отряд</h2>
+      <p>Нажми — система распределит тебя в один из 17 отрядов бригады.</p>
+      <button class="btn no-arrow" id="assignBtn" type="button">Получить назначение</button>
+      <div id="rank-box" style="margin-top: 12px;"><div class="placeholder">// ожидание приказа</div></div>
+    </div>
+    <div class="card">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <span class="serial">SN-0x4D</span>
+      <h2><span class="idx">[04]</span> Брифинг дня</h2>
+      <p style="margin-bottom: 0; font-style: italic; color: #a8a0a1; border-left: 2px solid #b8232b; padding-left: 10px;">«Лучший бой — тот, на который не пришлось идти. Лучший контракт — тот, который ты не подписал».</p>
+      <p style="margin-top: 10px; margin-bottom: 0; font-size: 10px; color: #4a3436; text-transform: uppercase; letter-spacing: 1px;">— Устав Мопс-Бригады, ст. 1</p>
+    </div>
+  </section>
+
+  <section class="tab-content" id="tab-otryady">
+    <div class="card">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <span class="serial">SN-0x5E</span>
+      <h2><span class="idx">[01]</span> Боевой состав</h2>
+      <p>17 отрядов. Каждый со своим характером и своими странностями.</p>
+      <div class="squad-grid" id="allSquads"></div>
+    </div>
+  </section>
+
+  <section class="tab-content" id="tab-svodka">
+    <div class="card">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <span class="serial">SN-0x6F</span>
+      <h2><span class="idx">[01]</span> Сводка за сутки</h2>
+      <div class="stat-grid">
+        <div class="stat-item"><span class="stat-num">17</span><span class="stat-lbl">Отрядов</span></div>
+        <div class="stat-item"><span class="stat-num">0</span><span class="stat-lbl">Операций</span></div>
+        <div class="stat-item"><span class="stat-num">0</span><span class="stat-lbl">Отчётов</span></div>
+        <div class="stat-item"><span class="stat-num">1024</span><span class="stat-lbl">Мемов в архиве</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <span class="serial">SN-0x7A</span>
+      <h2><span class="idx">[02]</span> Показатели</h2>
+      <div class="stat"><div class="stat-row"><span>Боеготовность</span><span>87%</span></div><div class="stat-bar"><div class="stat-fill" style="--w:87%"></div></div></div>
+      <div class="stat"><div class="stat-row"><span>Настроение</span><span>100%</span></div><div class="stat-bar"><div class="stat-fill" style="--w:100%"></div></div></div>
+      <div class="stat"><div class="stat-row"><span>Запас чая</span><span>42%</span></div><div class="stat-bar"><div class="stat-fill" style="--w:42%"></div></div></div>
+      <div class="stat"><div class="stat-row"><span>Уровень секретности</span><span>73%</span></div><div class="stat-bar"><div class="stat-fill" style="--w:73%"></div></div></div>
+    </div>
+    <div class="card">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <span class="serial">SN-0x8B</span>
+      <h2><span class="idx">[03]</span> Радиоперехват <span class="led"></span></h2>
+      <p style="margin-bottom: 10px; font-size: 10px; color: #4a3436; text-transform: uppercase; letter-spacing: 1px;">// прямой эфир · автообновление</p>
+      <div class="radio-log" id="radioLog"></div>
+    </div>
+  </section>
+
+  <section class="tab-content" id="tab-karta">
+    <div class="card">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <span class="serial">SN-0xA1</span>
+      <h2><span class="idx">[01]</span> Тактическая карта <span class="led"></span></h2>
+      <p id="sectorDescription">Сектор 04. Учебная карта обновляется в реальном времени.</p>
+      <div class="sector-toolbar">
+        <label for="sectorSelect">АКТИВНЫЙ СЕКТОР</label>
+        <select id="sectorSelect" aria-label="Выбрать учебный сектор">
+          <option value="0">СЕКТОР 01 · ПОЛЯНА</option>
+          <option value="1">СЕКТОР 02 · АНГАР</option>
+          <option value="2">СЕКТОР 03 · ПЕРЕУЛОК</option>
+          <option value="3" selected>СЕКТОР 04 · ШТАБ</option>
+        </select>
+        <span class="live-pill"><i></i> LIVE · SIM</span>
+      </div>
+      <div class="tactical-map" id="liveMap">
+        <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="gridSm" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#2a1416" stroke-width="0.5"/></pattern>
+            <pattern id="gridLg" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#48191d" stroke-width="0.9"/></pattern>
+            <radialGradient id="mapVignette" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="rgba(184,35,43,0.06)"/><stop offset="100%" stop-color="rgba(0,0,0,0.6)"/></radialGradient>
+          </defs>
+          <rect width="400" height="260" fill="#0a0506"/>
+          <rect width="400" height="260" fill="url(#gridSm)"/>
+          <rect width="400" height="260" fill="url(#gridLg)"/>
+          <g fill="#48191d" font-size="5" font-family="monospace"><text x="10" y="9">A1</text><text x="110" y="9">B1</text><text x="210" y="9">C1</text><text x="310" y="9">D1</text><text x="10" y="255">A4</text><text x="110" y="255">B4</text><text x="210" y="255">C4</text><text x="310" y="255">D4</text></g>
+          <rect x="70" y="55" width="70" height="48" fill="rgba(184,35,43,0.06)" stroke="#48191d" stroke-dasharray="2 3"/>
+          <text x="105" y="83" font-size="6" fill="#6b5254" text-anchor="middle" letter-spacing="1">СКЛАД</text>
+          <rect x="230" y="55" width="90" height="55" fill="rgba(184,35,43,0.06)" stroke="#48191d" stroke-dasharray="2 3"/>
+          <text x="275" y="86" font-size="6" fill="#6b5254" text-anchor="middle" letter-spacing="1">АНГАР</text>
+          <rect x="160" y="150" width="80" height="60" fill="rgba(184,35,43,0.06)" stroke="#48191d" stroke-dasharray="2 3"/>
+          <text x="200" y="184" font-size="6" fill="#6b5254" text-anchor="middle" letter-spacing="1">БЛОК-ПОСТ</text>
+          <rect x="300" y="165" width="70" height="55" fill="rgba(184,35,43,0.06)" stroke="#48191d" stroke-dasharray="2 3"/>
+          <text x="335" y="195" font-size="6" fill="#6b5254" text-anchor="middle" letter-spacing="1">КУСТЫ</text>
+          <line x1="0" y1="130" x2="400" y2="130" stroke="#48191d" stroke-width="0.8" stroke-dasharray="4 4"/>
+          <line x1="200" y1="0" x2="200" y2="260" stroke="#48191d" stroke-width="0.8" stroke-dasharray="4 4"/>
+          <g stroke="#6b5254" stroke-width="1.5"><animate attributeName="opacity" values="0.7;0.2;0.7" dur="2.5s" repeatCount="indefinite"/><line x1="315" y1="60" x2="325" y2="70"/><line x1="325" y1="60" x2="315" y2="70"/></g>
+          <g stroke="#6b5254" stroke-width="1.5"><animate attributeName="opacity" values="0.3;0.8;0.3" dur="3.1s" repeatCount="indefinite"/><line x1="120" y1="190" x2="130" y2="200"/><line x1="130" y1="190" x2="120" y2="200"/></g>
+          <g><animateTransform attributeName="transform" type="translate" values="0,0; 6,-3; 3,5; -3,2; 0,0" dur="14s" repeatCount="indefinite"/><circle cx="55" cy="90" r="4" fill="#b8232b" class="unit-dot"/><circle cx="55" cy="90" r="4" fill="none" stroke="#b8232b" stroke-width="1" class="pulse-ring" opacity="0.6"/><text x="65" y="93" font-size="6" fill="#d04a50">БРОНЕМОПС</text></g>
+          <g><animateTransform attributeName="transform" type="translate" values="0,0; -4,3; 5,4; 2,-4; 0,0" dur="16s" repeatCount="indefinite"/><circle cx="270" cy="35" r="4" fill="#b8232b" class="unit-dot"/><circle cx="270" cy="35" r="4" fill="none" stroke="#b8232b" stroke-width="1" class="pulse-ring" opacity="0.6"/><text x="280" y="38" font-size="6" fill="#d04a50">ДЕСАНТ</text></g>
+          <g><animateTransform attributeName="transform" type="translate" values="0,0; 5,2; 2,-5; -4,-2; 0,0" dur="13s" repeatCount="indefinite"/><circle cx="200" cy="125" r="4" fill="#b8232b" class="unit-dot"/><circle cx="200" cy="125" r="4" fill="none" stroke="#b8232b" stroke-width="1" class="pulse-ring" opacity="0.6"/><text x="210" y="128" font-size="6" fill="#d04a50">ЧВК МОПС</text></g>
+          <g><animateTransform attributeName="transform" type="translate" values="0,0; -3,-4; 4,-2; -2,4; 0,0" dur="17s" repeatCount="indefinite"/><circle cx="340" cy="235" r="4" fill="#b8232b" class="unit-dot"/><circle cx="340" cy="235" r="4" fill="none" stroke="#b8232b" stroke-width="1" class="pulse-ring" opacity="0.6"/><text x="270" y="245" font-size="6" fill="#d04a50">ТАКТИЧЕСКИЕ</text></g>
+          <g><animateTransform attributeName="transform" type="translate" values="0,0; 3,4; -3,3; 2,-3; 0,0" dur="15s" repeatCount="indefinite"/><circle cx="80" cy="215" r="4" fill="#b8232b" class="unit-dot"/><circle cx="80" cy="215" r="4" fill="none" stroke="#b8232b" stroke-width="1" class="pulse-ring" opacity="0.6"/><text x="90" y="218" font-size="6" fill="#d04a50">ОРИЕНТИРНЫЕ</text></g>
+          <g><circle cx="30" cy="235" r="6" fill="none" stroke="#3cc85a" stroke-width="1" opacity="0.6"><animate attributeName="r" values="5;9;5" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0.2;0.7" dur="2s" repeatCount="indefinite"/></circle><circle cx="30" cy="235" r="2.5" fill="#3cc85a"/><text x="40" y="238" font-size="6" fill="#3cc85a">ШТАБ</text></g>
+          <rect width="400" height="260" fill="url(#mapVignette)"/>
+        </svg>
+        <div class="radar-overlay"></div>
+      </div>
+      <div class="map-legend">
+        <span><span class="swatch red"></span>Наши</span>
+        <span><span class="swatch dark"></span>Противник</span>
+        <span><span class="swatch bld"></span>Объект</span>
+        <span><span class="swatch grn"></span>Штаб</span>
+      </div>
+      <div class="map-meta"><span id="mapSectorLabel">SECTOR 04</span><span id="mapGridLabel">GRID 04 / FICTIONAL</span><span>LIVE SIMULATION</span></div>
+      <div class="scan-bar"><span class="scan-led"></span><span id="scanText">// сканирование сектора...</span></div>
+    </div>
+
+    <div class="card">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <span class="serial">SN-0xA2</span>
+      <h2><span class="idx">[02]</span> План штаба</h2>
+      <p>Восемь помещений. Все двери — с этой стороны.</p>
+      <div class="hq-grid">
+        <div class="hq-room"><div class="hq-num">01</div><div class="hq-name">Оперативный зал</div><div class="hq-status active">ACTIVE</div></div>
+        <div class="hq-room"><div class="hq-num">02</div><div class="hq-name">Серверная</div><div class="hq-status active">ONLINE</div></div>
+        <div class="hq-room"><div class="hq-num">03</div><div class="hq-name">Кухня</div><div class="hq-status tea">ЧАЙ ГОРЯЧИЙ</div></div>
+        <div class="hq-room"><div class="hq-num">04</div><div class="hq-name">Радиорубка</div><div class="hq-status active">В ЭФИРЕ</div></div>
+        <div class="hq-room"><div class="hq-num">05</div><div class="hq-name">Переговорная</div><div class="hq-status busy">ЖДЁТ ГОСТЕЙ</div></div>
+        <div class="hq-room locked"><div class="hq-num">06</div><div class="hq-name">Секретная часть</div><div class="hq-status locked">СЕКРЕТНО</div></div>
+        <div class="hq-room locked"><div class="hq-num">07</div><div class="hq-name">Арсенал мемов</div><div class="hq-status locked">ЗАКРЫТ</div></div>
+        <div class="hq-room"><div class="hq-num">08</div><div class="hq-name">Склад</div><div class="hq-status">ПУСТО</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-content" id="tab-ustav">
+    <div class="card">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <span class="serial">SN-0x9C</span>
+      <h2><span class="idx">[01]</span> Устав бригады</h2>
+      <p>Семь разделов, двадцать семь пунктов. Читать — обязательно. Выполнять — тоже.</p>
+      <div class="ustav-wrap">
+        <section class="ustav-sec">
+          <h3><span class="mark">§1</span> Общие положения</h3>
+          <ol class="ustav-list">
+            <li>Мопс — это звучит <b>гордо</b>. Но громко не звучит.</li>
+            <li>Задача бригады — <b>чтобы никто не воевал</b>. Всё остальное — детали.</li>
+            <li>Приказ выполняется с удовольствием. Если нельзя — со вздохом.</li>
+            <li>Сомневаешься — не делай. Не сомневаешься — тоже подумай.</li>
+            <li>Мы здесь <b>не для того, чтобы быть страшными</b>. Мы здесь для смешного.</li>
+          </ol>
+        </section>
+        <section class="ustav-sec">
+          <h3><span class="mark">§2</span> Поведение в бою</h3>
+          <ol class="ustav-list">
+            <li>Не стрелять первым. Не стрелять вторым. Не стрелять третьим. <b>Вообще не стрелять</b>.</li>
+            <li>Увидел куст — это разведка. Не пугай.</li>
+            <li>Если заблудился — ты уже <b>в разведке</b>.</li>
+            <li>Приказ «отставить» выполняется с облегчением.</li>
+          </ol>
+        </section>
+        <section class="ustav-sec">
+          <h3><span class="mark">§3</span> Связь и доклады</h3>
+          <ol class="ustav-list">
+            <li>Доклад должен быть правдой. Но <b>красивой</b>.</li>
+            <li>Радио не выключать. Радио не слушать слишком внимательно.</li>
+            <li>Если в эфире тишина — <b>это подозрительно</b>. Проверь тишину.</li>
+            <li>Мем — тоже оружие. Не применяй во вред. Применяй к месту.</li>
+          </ol>
+        </section>
+        <section class="ustav-sec">
+          <h3><span class="mark">§4</span> Чай и быт</h3>
+          <ol class="ustav-list">
+            <li>Чай всегда <b>горячий</b>. Это не обсуждается.</li>
+            <li>Кружки из серверной — вернуть. Степлер — тем более.</li>
+            <li>Оружие в столовой — <b>нет</b>. Даже если это ложка.</li>
+          </ol>
+        </section>
+        <section class="ustav-sec">
+          <h3><span class="mark">§5</span> Секретность</h3>
+          <ol class="ustav-list">
+            <li>Уровень секретности папок: не ниже уровня <b>вечных тайн</b>.</li>
+            <li>Что ты знаешь — не значит, что об этом надо говорить.</li>
+            <li>Пункт 10 отсутствует. Он секретный.</li>
+          </ol>
+        </section>
+        <section class="ustav-sec">
+          <h3><span class="mark">§6</span> Контракты и гости</h3>
+          <ol class="ustav-list">
+            <li>Пришёл контракт — <b>чай уже горячий</b>. Садись, поговорим.</li>
+            <li>Никого не звали. Если кто-то пришёл — <b>он просто мимо шёл</b>.</li>
+            <li>Сапёр ошибается один раз. Поэтому мы <b>не торопимся</b>.</li>
+            <li>Гостю — чай. Себе — терпение. Контракт — не подписывать.</li>
+          </ol>
+        </section>
+        <section class="ustav-sec">
+          <h3><span class="mark">§7</span> Прочее</h3>
+          <ol class="ustav-list">
+            <li>Все совпадения случайны. Особенно имена.</li>
+            <li>Сайт — мем. Устав — тоже. Но <b>выполнять надо</b>.</li>
+            <li>Если что-то не так — это тоже по плану.</li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee">
+    <div class="marquee-track">
+      <span><b>▲</b> Канал активен</span>
+      <span><b>●</b> Пост наблюдения #3 — тишина</span>
+      <span><b>▲</b> Дрон-мопс вернулся на базу</span>
+      <span><b>●</b> Перекличка отрядов: OK</span>
+      <span><b>▲</b> Сеанс связи: зашифрован</span>
+      <span><b>●</b> Отчётов за сутки: 0</span>
+      <span><b>▲</b> Канал активен</span>
+      <span><b>●</b> Пост наблюдения #3 — тишина</span>
+      <span><b>▲</b> Дрон-мопс вернулся на базу</span>
+      <span><b>●</b> Перекличка отрядов: OK</span>
+      <span><b>▲</b> Сеанс связи: зашифрован</span>
+      <span><b>●</b> Отчётов за сутки: 0</span>
+    </div>
+  </div>
+
+  <p class="disclaimer">
+    Сайт-мем. Все отряды, звания и операции — вымышленные. Совпадения случайны.
+    <span class="coord">GRID 04 · SECTOR 04 · BUILD 2.11.26 · UNIT · MOPSSQUAD</span>
+  </p>
+</div>
+
+<!-- ============ ИГРА: КОНТРОЛЬ ЗОН ============ -->
+<div class="game-overlay" id="gameOverlay" aria-label="Мини-игра: контроль зон">
+  <div class="game-hud">
+    <div class="hud-item"><span class="hud-lbl">ОЧКИ</span><span class="hud-val" id="hudScore">0</span></div>
+    <div class="hud-item"><span class="hud-lbl">ВРЕМЯ</span><span class="hud-val" id="hudTime">02:00</span></div>
+    <div class="hud-item"><span class="hud-lbl">ЗОНЫ</span><span class="hud-val" id="hudZones">0 / 3</span></div>
+    <div class="hud-item"><span class="hud-lbl">ЭНЕРГИЯ</span><span class="hud-val hp" id="hudEnergy">100%</span></div>
+    <div class="hud-item"><span class="hud-lbl">КОМБО</span><span class="hud-val" id="hudCombo">x1</span></div>
+    <div class="hud-item"><span class="hud-lbl">СТАТУС</span><span class="hud-val hp" id="hudStatus">ГОТОВ</span></div>
+  </div>
+  <button class="game-close" id="closeGame" type="button" aria-label="Закрыть игру">✕</button>
+  <div class="game-intro">
+    <span class="game-kicker">АРКАДНЫЙ СИМУЛЯТОР · BUILD 4.0</span>
+    <strong>АРЕНА «НЕОНОВЫЙ ЗАХВАТ»</strong>
+    <span>Двигайся по арене, помечай соперников световыми импульсами и удерживай зоны. Всё происходит в вымышленной игре.</span>
+    <label class="game-sector-label" for="gameSectorSelect">АРЕНА
+      <select id="gameSectorSelect">
+        <option value="0">01 · ПОЛЯНА</option><option value="1">02 · АНГАР</option><option value="2">03 · ПЕРЕУЛОК</option><option value="3" selected>04 · ШТАБ</option>
+      </select>
+    </label>
+  </div>
+  <canvas id="gameCanvas" aria-label="Игровая арена"></canvas>
+  <div class="game-controls">
+    <div class="joystick" id="joystick" aria-label="Джойстик движения"><div class="joystick-knob" id="joystickKnob"></div></div>
+    <div class="game-help"><span>УПРАВЛЕНИЕ</span><span>WASD — ходить · SPACE — импульс</span><small>SHIFT — рывок · мышь — направление импульса</small></div>
+    <button class="fire-btn" id="pulseBtn" type="button" aria-label="Световой импульс">✦<small>ИМПУЛЬС</small></button>
+    <button class="fire-btn dash-control" id="dashBtn" type="button" aria-label="Короткий рывок">⇧<small>РЫВОК</small></button>
+  </div>
+  <div class="game-over-screen" id="gameOverScreen">
+    <h2 id="gameResultTitle">СИМУЛЯЦИЯ ЗАВЕРШЕНА</h2>
+    <div class="go-stat">Твои очки: <b id="finalScore">0</b></div>
+    <div class="go-stat">Зоны под контролем: <b id="finalZones">0 / 3</b></div>
+    <div class="go-note">// никаких реальных операций — только игра</div>
+    <button class="btn" id="restartBtn" type="button">Ещё раунд</button>
+  </div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+const squads=[
+["Бронемопс","Водители техники. Любят порядок, парковку и громкие моторы."],
+["Мопсовый десант","Появляются эффектно, исчезают ещё эффектнее."],
+["ЧВК «Мопс»","Операторы дронов. Главный навык — не потерять пульт."],
+["Ориентирные мопсы","Прокладывают маршруты даже до ближайшей миски."],
+["Тактические мопсы","Специалисты по сложным задачам и очень простым решениям."],
+["Мопсо-факел","Отвечают за свет, уют и гирлянды."],
+["Сапёр-оптимист","Проверяет всё дважды. Чай — всегда."],
+["Доставщик горячих приветов","Логистика, снабжение и доставка печенья."],
+["Глушитель чужих фантазий","Специалисты по тишине и выключенному микрофону."],
+["Кустовой ниндзя","Мастер маскировки. Иногда его путают с растением."],
+["Хранитель секретных папок","Знает, где лежат документы. И степлер."],
+["Штурмовик","Первым проверяет, не занята ли переговорка."],
+["Гранатомётчик мемов","Метко отправляет шутки в общий чат."],
+["Пулемётчик","Быстро печатает отчёты. Очень быстро."],
+["Снайпер","Замечает опечатки с другого конца штаба."],
+["Начальник разведки","Главный по поиску пропавших кружек."],
+["Штабной офицер","Берестяной мудрец. Всегда знает нужную вкладку."]
+];
+
+const squadWrap=$('#allSquads');
+if(squadWrap) squads.forEach(([name,desc],i)=>{
+  const card=document.createElement('article'); card.className='squad';
+  if(i===squads.length-1) card.style.gridColumn='1 / -1';
+  const n=document.createElement('div'); n.className='name'; n.textContent=name;
+  const d=document.createElement('div'); d.className='desc'; d.textContent=desc;
+  card.append(n,d); squadWrap.append(card);
+});
+
+let previous=-1;
+$('#assignBtn')?.addEventListener('click',()=>{
+  let i; do{i=Math.floor(Math.random()*squads.length)}while(i===previous);
+  previous=i; const box=$('#rank-box'); if(!box)return;
+  box.classList.remove('filled'); box.textContent='// ПОДБОР НАЗНАЧЕНИЯ...';
+  setTimeout(()=>{
+    box.replaceChildren();
+    const t=document.createElement('div');t.id='rank-title';t.textContent=squads[i][0];
+    const d=document.createElement('div');d.id='rank-desc';d.textContent=squads[i][1];
+    box.append(t,d);box.classList.add('filled');
+  },240);
+});
+
+$$('.tab').forEach(tab=>tab.addEventListener('click',()=>{
+  $$('.tab').forEach(t=>{const on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',String(on));});
+  $$('.tab-content').forEach(p=>p.classList.toggle('active',p.id==='tab-'+tab.dataset.tab));
+}));
+
+function clock(){
+ const e=$('#clock');if(!e)return;const d=new Date();
+ e.textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+}
+clock();setInterval(clock,1000);
+const ticks=$('#tickerMarks');
+if(ticks&&!ticks.children.length)for(let i=0;i<32;i++){const s=document.createElement('span');s.className='tick'+(i%8===0?' major':'');ticks.append(s);}
+
+const radio=[
+["ШТАБ","перекличка, всем ответить"],["БРОНЕМОПС",'<span class="ok">на связи</span>'],
+["МОПСОВЫЙ ДЕСАНТ","парашюты из подушек проверены"],["ШТАБ","приказ: не воевать. выполняется"],
+["ШТАБ","кто-нибудь видел карту?"],["ШТАБ","кто взял мой степлер?"],
+["ШТАБ","обед через 15 минут. повторяю: ОБЕД"],["ЧВК МОПС","дрон вернулся на базу. привёз печенье"],
+["САПЁР-ОПТИМИСТ",'<span class="warn">всё ещё верит в лучшее</span>'],
+["ТАКТИЧЕСКИЕ","тишина в эфире. кто выключил колонку?"],
+["ГЛУШИТЕЛЬ","чей-то будильник отключён. штаб спасён"],
+["КУСТОВОЙ НИНДЗЯ","я в кусте. куст доволен"],
+["СНАЙПЕР","замечена белка. наблюдение ведётся"],
+["ПУЛЕМЁТЧИК","горох готов к посеву"],["ХРАНИТЕЛЬ ТАЙН","папки в сейфе. печенье тоже"],
+["ШТАБНОЙ ОФИЦЕР","карта найдена. она была под чашкой"]
+];
+function radioLine(){
+ const log=$('#radioLog');if(!log)return;
+ const item=radio[Math.floor(Math.random()*radio.length)],now=new Date();
+ const stamp=[now.getHours(),now.getMinutes(),now.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+ const line=document.createElement('div');line.className='new';
+ const ts=document.createElement('span');ts.className='ts';ts.textContent='['+stamp+']';
+ const who=document.createElement('span');who.className='who';who.textContent=item[0];
+ const msg=document.createElement('span');msg.innerHTML=item[1];
+ line.append(ts,who,msg);log.append(line);
+ while(log.children.length>32)log.firstElementChild.remove();
+ log.scrollTop=log.scrollHeight;
+}
+for(let i=0;i<5;i++)radioLine();setInterval(radioLine,4200);
+
+const scanMessages=['СЕТЬ СТАБИЛЬНА · 3 ЗОНЫ НАБЛЮДЕНИЯ','СИМУЛЯЦИЯ АКТИВНА · КООРДИНАТЫ УСЛОВНЫЕ','СВЯЗЬ ОТРЯДОВ: OK · ЧАЙ: ГОТОВ','ОБНОВЛЕНИЕ СЕКТОРА · НОВЫХ СОБЫТИЙ НЕТ'];
+let scanIndex=0;
+setInterval(()=>{const e=$('#scanText');if(e){scanIndex=(scanIndex+1)%scanMessages.length;e.textContent='// '+scanMessages[scanIndex];}},3200);
+
+/* Аркадная мини-игра: движение, зоны и фантастические световые метки. */
+(()=>{
+ const overlay=$('#gameOverlay'),canvas=$('#gameCanvas'),ctx=canvas?.getContext('2d');
+ if(!overlay||!canvas||!ctx)return;
+ const $id=id=>document.getElementById(id);
+ const s={run:false,raf:0,last:0,time:0,score:0,player:{x:0,y:0,angle:0},bots:[],zones:[],keys:{},stick:{x:0,y:0,active:false},dash:0,dashCd:0,pulseCd:0,energy:100,w:320,h:300,owned:0,sector:3,shots:[],particles:[],combo:1,comboTimer:0,flash:0,mouse:{x:0,y:0,active:false}};
+ const duration=150,zoneNames=['A','B','C'],sectorNames=['ПОЛЯНА','АНГАР','ПЕРЕУЛОК','ШТАБ'];
+ const layouts=[[[.2,.35],[.5,.7],[.8,.35]],[[.18,.62],[.5,.36],[.82,.62]],[[.22,.3],[.72,.35],[.48,.76]],[[.23,.43],[.5,.69],[.77,.43]]];
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ function resize(){
+  const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  s.w=Math.max(300,r.width);s.h=Math.max(260,r.height);
+  canvas.width=Math.round(s.w*dpr);canvas.height=Math.round(s.h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  const layout=layouts[s.sector]||layouts[3];
+  s.zones=layout.map(([x,y])=>({x:s.w*x,y:s.h*y,r:Math.max(31,Math.min(43,s.w*.075)),p:0,o:0,pulse:Math.random()*6}));
+  if(!s.run){s.player={x:s.w*.5,y:s.h*.52,angle:-Math.PI/2};}
+  s.bots.forEach((b,i)=>{b.x=s.w*(.2+i*.3);b.y=s.h*(.2+(i%2)*.12);});
+ }
+ function roundedRect(x,y,w,h,r,fill,stroke){
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
+ }
+ function particle(x,y,color,n=8){
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=25+Math.random()*110;
+   s.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35+Math.random()*.5,max:.85,color,size:2+Math.random()*3});}
+ }
+ function character(x,y,color,label,player=false,t=0,angle=0){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(2,10,15,8,0,0,Math.PI*2);ctx.fill();
+  if(player){ctx.shadowColor='#65e8ff';ctx.shadowBlur=22;}
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,player?13:12,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeStyle=player?'#b9f5ff':'#e0e9d8';ctx.stroke();
+  ctx.fillStyle='#f8f4e8';ctx.beginPath();ctx.arc(-4,-2,2.2,0,Math.PI*2);ctx.arc(4,-2,2.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#17201a';ctx.beginPath();ctx.arc(0,3,2.3,0,Math.PI*2);ctx.fill();
+  ctx.rotate(angle);ctx.strokeStyle=player?'#7beaff':'rgba(235,240,220,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(0,-21);ctx.stroke();
+  ctx.restore();
+  ctx.textAlign='center';ctx.font='800 9px monospace';ctx.fillStyle='#f0f3e8';ctx.fillText(label,x,y-23);
+  if(player){ctx.beginPath();ctx.arc(x,y,20+Math.sin(t/140)*2,0,Math.PI*2);ctx.strokeStyle='rgba(101,232,255,.35)';ctx.lineWidth=1.5;ctx.stroke();}
+ }
+ function draw(t=0){
+  const w=s.w,h=s.h;ctx.clearRect(0,0,w,h);
+  const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1b3026');bg.addColorStop(.48,'#101d18');bg.addColorStop(1,'#080e0c');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  // neon floor grid
+  ctx.strokeStyle='rgba(111,194,151,.10)';ctx.lineWidth=1;
+  for(let x=0;x<w;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  // arena boundaries and decorative pads
+  ctx.strokeStyle='rgba(137,214,177,.32)';ctx.lineWidth=2;ctx.strokeRect(w*.045,h*.075,w*.91,h*.82);
+  for(let i=0;i<10;i++){const x=(i*97+25)%w,y=(i*67+44)%h;ctx.fillStyle='rgba(120,180,130,.08)';ctx.beginPath();ctx.arc(x,y,8+(i%3)*4,0,Math.PI*2);ctx.fill();}
+  // cover blocks: purely decorative obstacles, no real-world layout
+  const blocks=[[.12,.18,.12,.08],[.72,.17,.15,.07],[.12,.73,.15,.07],[.72,.72,.13,.08],[.42,.43,.16,.08]];
+  blocks.forEach(([x,y,bw,bh],i)=>{roundedRect(w*x,h*y,w*bw,h*bh,7,'rgba(75,105,78,.55)','rgba(167,207,151,.3)');ctx.fillStyle='rgba(220,238,202,.13)';ctx.fillRect(w*x+5,h*y+4,w*bw-10,2);});
+  s.zones.forEach((z,i)=>{
+   const pulse=1+Math.sin(t/330+z.pulse)*.055;
+   ctx.beginPath();ctx.arc(z.x,z.y,z.r*1.6*pulse,0,Math.PI*2);ctx.fillStyle=z.o===1?'rgba(75,218,238,.055)':z.o===2?'rgba(244,178,89,.06)':'rgba(205,220,180,.035)';ctx.fill();
+   ctx.beginPath();ctx.arc(z.x,z.y,z.r*pulse,0,Math.PI*2);
+   ctx.fillStyle=z.o===1?'rgba(66,196,219,.18)':z.o===2?'rgba(236,161,75,.16)':'rgba(210,205,151,.08)';ctx.fill();
+   ctx.strokeStyle=z.o===1?'#63e4f4':z.o===2?'#f0b15e':'#9eaa8b';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([]);
+   ctx.textAlign='center';ctx.font='900 13px monospace';ctx.fillStyle='#f0f4e8';ctx.fillText('ЗОНА '+zoneNames[i],z.x,z.y-5);
+   ctx.font='9px monospace';ctx.fillStyle=z.o===1?'#7ceafa':z.o===2?'#ffc778':'#c3c9ac';ctx.fillText(z.o===1?'НАША':z.o===2?'СОПЕРНИК':'СВОБОДНА',z.x,z.y+11);
+   if(z.p>0&&z.p<1){roundedRect(z.x-25,z.y+19,50,5,3,'rgba(0,0,0,.6)');roundedRect(z.x-25,z.y+19,50*z.p,5,3,'#6be3ed');}
+  });
+  // soft energy projectiles (arcade tagging only)
+  s.shots.forEach(q=>{ctx.save();ctx.shadowColor=q.color;ctx.shadowBlur=18;ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fill();ctx.restore();});
+  s.bots.forEach((b,i)=>character(b.x,b.y,b.tagged>0?'#d7c66e':'#e1a15e','БОТ-'+(i+1),false,t,b.angle));
+  character(s.player.x,s.player.y,'#45b9d1','ТЫ',true,t,s.player.angle);
+  s.particles.forEach(p=>{ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);});ctx.globalAlpha=1;
+  // vignette and live footer
+  const vg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.25,w/2,h/2,Math.max(w,h)*.72);vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.48)');ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+  ctx.textAlign='left';ctx.font='9px monospace';ctx.fillStyle='rgba(190,220,196,.65)';ctx.fillText('NEON ARENA  /  SECTOR '+String(s.sector+1).padStart(2,'0')+'  /  LIVE SIM',12,h-12);
+ }
+ function hud(){
+  $id('hudScore').textContent=Math.floor(s.score);
+  const left=Math.max(0,duration-s.time);$id('hudTime').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(Math.floor(left%60)).padStart(2,'0');
+  $id('hudZones').textContent=s.owned+' / 3';$id('hudEnergy').textContent=Math.round(s.energy)+'%';$id('hudCombo').textContent='x'+s.combo;
+  $id('hudStatus').textContent=s.owned===3?'ВСЕ ЗОНЫ':s.energy<25?'ЭНЕРГИЯ НИЗКАЯ':s.owned?'В ИГРЕ':'ГОТОВ';
+ }
+ function pulse(){
+  if(!s.run||s.pulseCd>0||s.energy<8)return;
+  s.energy-=8;s.pulseCd=.24;
+  let angle=s.player.angle;
+  if(s.mouse.active){const dx=s.mouse.x-s.player.x,dy=s.mouse.y-s.player.y;if(Math.hypot(dx,dy)>8)angle=Math.atan2(dy,dx);}
+  s.player.angle=angle;
+  s.shots.push({x:s.player.x+Math.cos(angle)*18,y:s.player.y+Math.sin(angle)*18,vx:Math.cos(angle)*440,vy:Math.sin(angle)*440,life:.9,r:5,color:'#75efff'});
+  particle(s.player.x+Math.cos(angle)*17,s.player.y+Math.sin(angle)*17,'#75efff',3);
+  $id('pulseBtn').classList.add('firing');setTimeout(()=>$id('pulseBtn')?.classList.remove('firing'),90);
+ }
+ function update(dt){
+  const step=dt/1000;s.time+=step;s.dashCd=Math.max(0,s.dashCd-step);s.pulseCd=Math.max(0,s.pulseCd-step);s.dash=Math.max(0,s.dash-step);
+  s.energy=clamp(s.energy+step*4,0,100);s.comboTimer=Math.max(0,s.comboTimer-step);if(!s.comboTimer)s.combo=1;
+  let x=s.stick.x,y=s.stick.y;
+  if(s.keys.ArrowLeft||s.keys.a)x--;if(s.keys.ArrowRight||s.keys.d)x++;
+  if(s.keys.ArrowUp||s.keys.w)y--;if(s.keys.ArrowDown||s.keys.s)y++;
+  const mag=Math.hypot(x,y);if(mag>1){x/=mag;y/=mag;}
+  if(mag>.08)s.player.angle=Math.atan2(y,x);
+  const speed=s.dash>0?440:225;s.player.x=clamp(s.player.x+x*speed*step,18,s.w-18);s.player.y=clamp(s.player.y+y*speed*step,54,s.h-18);
+  // Rival bots roam between control points and occasionally challenge the player.
+  s.bots.forEach((b,i)=>{
+   b.tagged=Math.max(0,b.tagged-step);b.phase+=step;
+   const z=s.zones[b.zone];let tx=z.x+Math.cos(b.phase*.8+i)*26,ty=z.y+Math.sin(b.phase*.9+i)*24;
+   const near=dist(b,s.player);if(near<105&&b.tagged<=0){tx=b.x+(b.x-s.player.x)*.8;ty=b.y+(b.y-s.player.y)*.8;}
+   const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1;b.angle=Math.atan2(dy,dx);const v=b.tagged>0?18:62;
+   b.x=clamp(b.x+dx/d*Math.min(d,v*step),16,s.w-16);b.y=clamp(b.y+dy/d*Math.min(d,v*step),50,s.h-16);
+   if(Math.random()<step*.22)b.zone=Math.floor(Math.random()*3);
+   if(near<22&&b.tagged<=0){s.energy=Math.max(0,s.energy-step*13);s.flash=.12;}
+  });
+  // Projectiles are harmless arcade light tags; a hit briefly stuns a rival bot.
+  s.shots=s.shots.filter(q=>{
+   q.x+=q.vx*step;q.y+=q.vy*step;q.life-=step;
+   for(const b of s.bots){if(b.tagged<=0&&Math.hypot(q.x-b.x,q.y-b.y)<18){b.tagged=2.2;s.score+=35;s.combo=Math.min(8,s.combo+1);s.comboTimer=3;particle(b.x,b.y,'#ffe58a',15);return false;}}
+   return q.life>0&&q.x>0&&q.x<s.w&&q.y>0&&q.y<s.h;
+  });
+  s.particles=s.particles.filter(p=>{p.x+=p.vx*step;p.y+=p.vy*step;p.vx*=.97;p.vy*=.97;p.life-=step;return p.life>0;});
+  s.zones.forEach(z=>{
+   const me=Math.hypot(s.player.x-z.x,s.player.y-z.y)<z.r,them=s.bots.some(b=>b.tagged<=0&&Math.hypot(b.x-z.x,b.y-z.y)<z.r);
+   if(me&&!them){z.p=clamp(z.p+step*.38,0,1);if(z.p>=1)z.o=1;}
+   else if(them&&!me){z.p=clamp(z.p-step*.22,0,1);if(z.p<=0&&z.o===1)z.o=2;}
+   if(z.o===2&&!them&&!me)z.o=0;
+   if(z.o===1)s.score+=step*4;
+  });
+  s.owned=s.zones.filter(z=>z.o===1).length;s.flash=Math.max(0,s.flash-step);hud();
+  if(s.time>=duration)finish();
+ }
+ function frame(t){if(!s.run)return;const dt=Math.min(40,t-(s.last||t));s.last=t;update(dt);draw(t);if(s.run)s.raf=requestAnimationFrame(frame);}
+ function reset(){
+  cancelAnimationFrame(s.raf);s.time=0;s.score=0;s.owned=0;s.dash=0;s.dashCd=0;s.pulseCd=0;s.energy=100;s.combo=1;s.comboTimer=0;s.shots=[];s.particles=[];s.last=0;
+  s.zones.forEach(z=>{z.p=0;z.o=0;});
+  s.player={x:s.w*.5,y:s.h*.52,angle:-Math.PI/2};
+  s.bots=[0,1,2,3].map((i)=>({x:s.w*(.18+i*.21),y:s.h*(.18+(i%2)*.12),zone:i%3,phase:i*1.8,tagged:0,angle:0}));
+  $id('gameOverScreen').classList.remove('active');hud();draw();
+ }
+ function finish(){
+  s.run=false;$id('finalScore').textContent=Math.floor(s.score);$id('finalZones').textContent=s.owned+' / 3';
+  $id('gameResultTitle').textContent=s.owned>=2?'АРЕНА ПОД КОНТРОЛЕМ!':'РАУНД ЗАВЕРШЁН';$id('gameOverScreen').classList.add('active');
+ }
+ function start(){
+  s.sector=Number($id('sectorSelect')?.value??3);if($id('gameSectorSelect'))$id('gameSectorSelect').value=String(s.sector);
+  overlay.classList.add('active');document.body.classList.add('game-active');resize();reset();s.run=true;s.last=0;s.raf=requestAnimationFrame(frame);
+ }
+ function close(){s.run=false;cancelAnimationFrame(s.raf);overlay.classList.remove('active');document.body.classList.remove('game-active');release();}
+ function setSector(value){
+  s.sector=Number(value)||0;const num=String(s.sector+1).padStart(2,'0');
+  const label=$id('mapSectorLabel'),grid=$id('mapGridLabel'),desc=$id('sectorDescription');
+  if(label)label.textContent='SECTOR '+num;if(grid)grid.textContent='GRID '+num+' / FICTIONAL';
+  if(desc)desc.textContent='Сектор '+num+' · '+sectorNames[s.sector]+'. Арена и игровые маркеры обновляются автоматически.';
+  const a=$id('sectorSelect'),b=$id('gameSectorSelect');if(a)a.value=String(s.sector);if(b)b.value=String(s.sector);
+  if(s.run){resize();reset();s.run=true;s.last=0;s.raf=requestAnimationFrame(frame);}
+ }
+ $id('sectorSelect')?.addEventListener('change',e=>setSector(e.target.value));
+ $id('gameSectorSelect')?.addEventListener('change',e=>setSector(e.target.value));
+ $('#trainBtn')?.addEventListener('click',start);$id('closeGame').addEventListener('click',close);
+ $id('restartBtn').addEventListener('click',()=>{resize();reset();s.run=true;s.raf=requestAnimationFrame(frame);});
+ const joy=$id('joystick'),knob=$id('joystickKnob');
+ function stickMove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,d=Math.hypot(dx,dy)||1,k=Math.min(1,max/d);s.stick.x=dx/d*k;s.stick.y=dy/d*k;knob.style.transform=`translate(calc(-50% + ${s.stick.x*max}px),calc(-50% + ${s.stick.y*max}px))`;}
+ function release(){s.stick={x:0,y:0,active:false};if(knob)knob.style.transform='translate(-50%,-50%)';}
+ joy.addEventListener('pointerdown',e=>{e.preventDefault();s.stick.active=true;joy.setPointerCapture(e.pointerId);stickMove(e);});
+ joy.addEventListener('pointermove',e=>{if(s.stick.active){e.preventDefault();stickMove(e);}});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joy.addEventListener(ev,release));
+ $id('pulseBtn').addEventListener('pointerdown',e=>{e.preventDefault();pulse();});
+ $id('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(s.run&&s.dashCd<=0){s.dash=.24;s.dashCd=1.6;const b=$id('dashBtn');b.classList.add('firing');setTimeout(()=>b.classList.remove('firing'),180);}});
+ canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();s.mouse={x:e.clientX-r.left,y:e.clientY-r.top,active:true};});
+ canvas.addEventListener('pointerleave',()=>s.mouse.active=false);
+ window.addEventListener('keydown',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(overlay.classList.contains('active')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Shift'].includes(e.key))e.preventDefault();
+  s.keys[k]=true;if(k===' '||k==='Enter')pulse();
+  if(k==='Shift'&&s.run&&s.dashCd<=0){s.dash=.24;s.dashCd=1.6;}
+  if(e.key==='Escape'&&overlay.classList.contains('active'))close();
+ },{passive:false});
+ window.addEventListener('keyup',e=>{s.keys[e.key.length===1?e.key.toLowerCase():e.key]=false;});
+ window.addEventListener('blur',()=>{s.keys={};release();});
+ window.addEventListener('resize',()=>{if(overlay.classList.contains('active')){resize();draw();}});
+ setSector($id('sectorSelect')?.value??3);resize();draw();
+})();
+</script>
+<style>
+/* Финальная адаптация аркадных кнопок для узких экранов */
+@media(max-width:520px){
+  .game-controls{display:flex;align-items:flex-end;justify-content:space-between;gap:7px;padding-left:10px;padding-right:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));}
+  .game-controls .game-help{display:none;}
+  .game-controls .joystick{width:88px;height:88px;}
+  .game-controls .joystick-knob{width:40px;height:40px;}
+  .game-controls .fire-btn{width:64px;height:64px;min-width:64px;font-size:21px;border-width:3px;}
+  .game-controls .fire-btn small{font-size:7px;letter-spacing:.5px;}
+  .game-hud{gap:4px;padding-left:7px;padding-right:52px;}
+  .game-hud .hud-item{min-width:48px;padding:4px 6px;}
+  .game-hud .hud-lbl{font-size:7px;letter-spacing:.5px;}
+  .game-hud .hud-val{font-size:12px;}
+}
+@media(min-width:521px){.game-controls .fire-btn{width:88px;height:88px;}}
+</style>
